@@ -1,0 +1,76 @@
+# backport config. Edit the values; delete a line to get its default back.
+# Read once when the game starts (restart after editing). Booleans: true/false. Strings: "quoted".
+
+[backport]
+# Turns the Java features on. Off keeps anything your worlds already use. This doesn't turn the mod itself off.
+enabled = true
+
+[feature]
+# Netherite materials (nether)
+netherite_materials = true
+# Netherite tools (nether)
+netherite_tools = true
+# Block of netherite (nether)
+netherite_block = true
+# Copper (caves_cliffs_1)
+copper = true
+# Copper tools (copper_age)
+copper_tools = true
+# Copper oxidation (caves_cliffs_1)
+copper_oxidation = true
+# Trial potions (tricky_trials)
+trial_potions = true
+# Saddle recipe (chase_the_skies)
+saddle_recipe = true
+# Name tag recipe (tiny_takeover)
+name_tag_recipe = true
+# Copper nugget (copper_age)
+copper_nugget = true
+# Tuff (caves_cliffs_1)
+tuff = true
+# Tuff blocks (tricky_trials)
+tuff_blocks = true
+# Chiseled copper (tricky_trials)
+chiseled_copper = true
+# Redstone behaves like Java 26.3 where 1.95 differs (needs the main switch). Pistons cannot push blocks with block entities (chests, furnaces, dispensers, signs...). Turn off for stock 1.95 redstone.
+java_redstone = true
+
+[update]
+# Everything from Java 1.14.
+vp_leftovers = true
+# Everything from Java 1.15.
+buzzy_bees = true
+# Everything from Java 1.16.
+nether = true
+# Everything from Java 1.17.
+caves_cliffs_1 = true
+# Everything from Java 1.18.
+caves_cliffs_2 = true
+# Everything from Java 1.19.
+wild = true
+# Everything from Java 1.20.
+trails_tales = true
+# Everything from Java 1.20.5.
+armored_paws = true
+# Everything from Java 1.21.
+tricky_trials = true
+# Everything from Java 1.21.2.
+bundles_of_bravery = true
+# Everything from Java 1.21.4.
+garden_awakens = true
+# Everything from Java 1.21.5.
+spring_to_life = true
+# Everything from Java 1.21.6.
+chase_the_skies = true
+# Everything from Java 1.21.9.
+copper_age = true
+# Everything from Java 1.21.11.
+mounts_of_mayhem = true
+# Everything from Java 26.1.
+tiny_takeover = true
+# Everything from Java 26.2.
+chaos_cubed = true
+# Everything from Java 26.3.
+wilderness_bound = true
+# Everything from Java 26.4.
+deep_freeze = true

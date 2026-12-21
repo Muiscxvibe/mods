@@ -15,6 +15,46 @@ function W.push(cx, cy, cz, x, y, z, radius, kb)
   return dx / d * k, dy / d * k, dz / d * k
 end
 
+-- ServerExplosion.calculateExplodedPositions with SimpleExplosionDamageCalculator: only bedrock and barriers stop a ray (#blocks_wind_charge_explosions), every
+-- other block costs nothing. Returns the set of cells "x,y,z" the rays pass.
+function W.exploded(cx, cy, cz, radius, immune, rand)
+  local set, f = {}, math.floor
+  for i = 0, 15 do for j = 0, 15 do for k = 0, 15 do
+    if i == 0 or i == 15 or j == 0 or j == 15 or k == 0 or k == 15 then
+      local dx, dy, dz = i / 15 * 2 - 1, j / 15 * 2 - 1, k / 15 * 2 - 1
+      local d = math.sqrt(dx * dx + dy * dy + dz * dz)
+      dx, dy, dz = dx / d * 0.3, dy / d * 0.3, dz / d * 0.3
+      local h, x, y, z = radius * (0.7 + rand() * 0.6), cx, cy, cz
+      while h > 0 do
+        local a, b, c = f(x), f(y), f(z)
+        if immune and immune(a, b, c) then break end
+        set[a .. "," .. b .. "," .. c] = true
+        x, y, z, h = x + dx, y + dy, z + dz, h - 0.225
+      end
+    end
+  end end end
+  return set
+end
+-- fn(level, reach) for every burst (Explosion.canTriggerBlocks). reach(want, hit) calls hit(x, y, z) for each cell the burst triggers among those want() picks;
+-- the rays are only cast when there is one.
+local listeners = {}
+function W.on_burst(fn) listeners[#listeners + 1] = fn end
+function W.trigger(level, cx, cy, cz, radius)
+  if not listeners[1] then return end
+  local far = math.ceil(radius * 1.3 / 0.225) * 0.3
+  local function immune(x, y, z) local id = lce.get_block and lce.get_block(level, x, y, z); return type(id) == "number" and (id & 0xfff == 7 or id & 0xfff == 166) end
+  local function reach(want, hit)
+    local set
+    for y = math.floor(cy - far), math.floor(cy + far) do for z = math.floor(cz - far), math.floor(cz + far) do for x = math.floor(cx - far), math.floor(cx + far) do
+      if want(x, y, z) then
+        set = set or W.exploded(cx, cy, cz, radius, immune, math.random)
+        if set[x .. "," .. y .. "," .. z] then hit(x, y, z) end
+      end
+    end end end
+  end
+  for _, fn in ipairs(listeners) do fn(level, reach) end
+end
+
 -- bursts at the point: players and nearby mobs are pushed
 function W.burst(level, cx, cy, cz, radius, kb)
   local n = 0
@@ -40,6 +80,7 @@ function W.burst(level, cx, cy, cz, radius, kb)
       end
     end
   end
+  W.trigger(level, cx, cy, cz, radius)
   if lce.play_sound then pcall(lce.play_sound, level, math.floor(cx), math.floor(cy), math.floor(cz), "backport:wind_burst") end
   return n
 end

@@ -5,11 +5,11 @@
  "version": "1.0.0",
  "author": "Flint & Steel",
  "target": "CUSA00265-1.95",
- "description": "Java Edition features from 1.14 to 26.3. Off by default; turn features on in the Mods menu (Backport, then Settings).",
+ "description": "Java Edition features from 1.14 to 26.3. Every feature is on while the mod is enabled. Worlds deeper or taller than normal turn it on.",
  "script_dir": "scripts",
  "config": {
   "backport.enabled": {
-   "default": false,
+   "default": true,
    "comment": "Turns the Java features on. Off keeps anything your worlds already use. This doesn't turn the mod itself off.",
    "label": "Backport features",
    "group": "Main switch",
@@ -240,7 +240,7 @@
    "live": true
   },
   "feature.java_redstone": {
-   "default": false,
+   "default": true,
    "comment": "Redstone behaves like Java 26.3 where 1.95 differs (needs the main switch). Pistons cannot push blocks with block entities (chests, furnaces, dispensers, signs...). Turn off for stock 1.95 redstone.",
    "label": "Java redstone",
    "group": "Redstone",
@@ -4450,6 +4450,131 @@
   {
    "key": "backport:pot_step.v5",
    "file": "sounds/pot_step_v5.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_break",
+   "file": "sounds/candle_break.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_break.v2",
+   "file": "sounds/candle_break_v2.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_break.v3",
+   "file": "sounds/candle_break_v3.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_break.v4",
+   "file": "sounds/candle_break_v4.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_break.v5",
+   "file": "sounds/candle_break_v5.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_step",
+   "file": "sounds/candle_step.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_step.v2",
+   "file": "sounds/candle_step_v2.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_step.v3",
+   "file": "sounds/candle_step_v3.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_step.v4",
+   "file": "sounds/candle_step_v4.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_step.v5",
+   "file": "sounds/candle_step_v5.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_extinguish",
+   "file": "sounds/candle_extinguish.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_extinguish.v2",
+   "file": "sounds/candle_extinguish_v2.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_extinguish.v3",
+   "file": "sounds/candle_extinguish_v3.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient",
+   "file": "sounds/candle_ambient.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v2",
+   "file": "sounds/candle_ambient_v2.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v3",
+   "file": "sounds/candle_ambient_v3.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v4",
+   "file": "sounds/candle_ambient_v4.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v5",
+   "file": "sounds/candle_ambient_v5.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v6",
+   "file": "sounds/candle_ambient_v6.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v7",
+   "file": "sounds/candle_ambient_v7.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v8",
+   "file": "sounds/candle_ambient_v8.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:candle_ambient.v9",
+   "file": "sounds/candle_ambient_v9.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:cake_add_candle",
+   "file": "sounds/cake_add_candle.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:cake_add_candle.v2",
+   "file": "sounds/cake_add_candle_v2.wav",
+   "optional": true
+  },
+  {
+   "key": "backport:cake_add_candle.v3",
+   "file": "sounds/cake_add_candle_v3.wav",
    "optional": true
   }
  ],

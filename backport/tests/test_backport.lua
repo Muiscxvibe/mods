@@ -38,6 +38,7 @@ local function keys(L, kind)
   return table.concat(out, ",")
 end
 local ON = {["config.backport.enabled"] = true}
+local OFF = {config = {["backport.enabled"] = false}}
 local function with(extra)
   local g = {}
   for k, v in pairs(ON) do g[k] = v end
@@ -107,14 +108,15 @@ local function settings_key(keys)
 end
 
 ------------------------------------------------------------------------ 1. master off: registered, nothing available
-do
-  local L, B = boot()
+do   -- features default on: the switch has to be turned off
+  eq(#select(2, boot()).plan.active, E.features, "every feature is on by default")
+  local L, B = boot(OFF)
   for kind, n in pairs({item = E.item, block = E.block, recipe = E.recipe, smelting = E.smelting, worldgen = E.worldgen, effect = 6, potion = 3, brewing = 3}) do
     eq(count(L, kind), n, "master off still registers every " .. kind)
   end
   eq(count(L, "entity"), E.entity, "master off still registers every mob")
   eq(off_count(L, "item"), E.item + E.block - E.itemless + E.entity + 3, "master off hides every item, block, mob egg and potion")
-  eq(E.itemless, 10 + 24 + 15 + 7 + 10 + 8 + 83 + 4 + 63 + 18 + 119 + 3 + 3 + 5 + 6 + 12 + 8 + 6 + 68 + 8 + 14 + 34 + 65 - 118 - 59 - 111 - 30 + 39 + 1 + 15 + 2 + 39 + 6 + 26 + 1 + 4 + 1, "honey-level hives (10), lit / powered copper bulbs (24), powered targets (15), stair bases (3 tuff, 4 cut copper, 4 waxed cut copper), door blocks (10: the door item places them), powered lightning rods (8), sculk sensor phases (32) sculk blooms and shriekers (4) , veins (63) and trial spawner / vault states (18), shelf twins and left ends (26) have no item of their own, the dust plume picture block (1)")
+  eq(E.itemless, 10 + 24 + 15 + 7 + 10 + 8 + 83 + 4 + 63 + 18 + 119 + 3 + 3 + 5 + 6 + 12 + 8 + 6 + 68 + 8 + 14 + 34 + 65 - 118 - 59 - 111 - 30 + 39 + 1 + 15 + 2 + 39 + 6 + 26 + 1 + 4 + 1 + 1, "the lit deepslate redstone ore (1), honey-level hives (10), lit / powered copper bulbs (24), powered targets (15), stair bases (3 tuff, 4 cut copper, 4 waxed cut copper), door blocks (10: the door item places them), powered lightning rods (8), sculk sensor phases (32) sculk blooms and shriekers (4) , veins (63) and trial spawner / vault states (18), shelf twins and left ends (26) have no item of their own, the dust plume picture block (1)")
   for kind, n in pairs({recipe = E.recipe_sw, smelting = E.smelting, worldgen = E.worldgen, brewing = 3}) do
     eq(off_count(L, kind), n, "master off switches off every " .. kind)
   end
@@ -216,12 +218,25 @@ end
 ------------------------------------------------------------------------ 5. settings never change what is registered
 do
   local all = registered(boot({global = with()}))
-  eq(registered(boot()), all, "master off registers the same content in the same order")
+  eq(registered(boot(OFF)), all, "master off registers the same content in the same order")
   eq(registered(boot({global = with({["config.update.nether"] = false, ["config.feature.copper"] = false})})), all,
     "switched-off updates and features register the same content in the same order")
 end
+do   -- a world beyond the stock height has the features on whatever the switch says; leaving it gives the choice back
+  local L = boot(OFF)
+  local lo, top = -64, 320
+  L.lce.world = L.lce.world or {}
+  L.lce.world.y_range = function() return lo, top end
+  L.subs.WorldLoad({})
+  eq(#_G.BACKPORT.plan.active, E.features, "extended world: every feature on")
+  L.subs.WorldUnload({})
+  eq(#_G.BACKPORT.plan.active, 0, "back at the menu: the saved switch counts again")
+  lo, top = 0, 256
+  L.subs.WorldLoad({})
+  eq(#_G.BACKPORT.plan.active, 0, "a stock-height world does not force the features")
+end
 do   -- everything both ways in one session, with nothing registered after boot
-  local L, B = boot()
+  local L, B = boot(OFF)
   local all = registered(L)
   for round = 1, 2 do
     L.menu_set("backport.enabled", true)
@@ -1074,7 +1089,7 @@ do
 end
 
 do   -- Swift Sneak: leggings enchantment, registered only when its feature is (or was) on; walk speed scaled while sneaking
-  local off = boot()
+  local off = boot(OFF)
   check(not (off.enchantments and off.enchantments["backport:swift_sneak"]), "swift sneak: master off registers no enchantment")
   eq(next(off.global), nil, "swift sneak: master off writes no mark")
   local L = boot({global = ON})

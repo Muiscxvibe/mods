@@ -8,6 +8,7 @@
 -- no damage and play the deflect sound). Sounds (private builds): charge, shoot, inhale, jump, deflect, slide, wind burst. The wind charge item is
 -- thrown like a snowball (burst radius 1.2); a breeze rod crafts into 4 wind charges. The wind layer (BreezeWindLayer: wind_* parts in a 128x128 UV
 -- space with a scrolling texture) is not drawn: the model packer has one UV space per model.
+local GM = require("lib.gamemode")
 local A = require("lib.art")
 local items = require("art.items")
 local W = require("lib.wind")
@@ -114,7 +115,7 @@ function def.behaviour(ctx)
         local out = {}
         for _, p in ipairs(lce.player.list() or {}) do
           local ps = lce.player.state(p)
-          if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 then out[#out + 1] = {x = ps.x, y = ps.y + 0.9, z = ps.z} end
+          if GM.present(ps) then out[#out + 1] = {x = ps.x, y = ps.y + 0.9, z = ps.z} end
         end
         for _, n in ipairs(lce.world.nearby(x, y, z, 2, 6) or {}) do if n.entity ~= owner and n.key ~= KEY then out[#out + 1] = {x = n.x, y = n.y + 0.5, z = n.z} end end
         return out
@@ -135,7 +136,7 @@ function def.behaviour(ctx)
     local target, td
     for _, p in ipairs(lce.player.list() or {}) do
       local ps = lce.player.state(p)
-      if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 then
+      if GM.prey(ps) then
         local d = (ps.x - cx) ^ 2 + (ps.y - cy) ^ 2 + (ps.z - cz) ^ 2
         if not td or d < td then target, td = {handle = p, ps = ps}, d end
       end

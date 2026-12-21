@@ -5,6 +5,7 @@
 -- twitch when hurt. Otherwise it walks to the nearest player within 32 blocks and attacks (the attack pose plays).
 -- A creaking a heart spawned is bound to it (lib/creaking_link.lua): it takes no damage, a hit makes the heart spread resin, and the heart
 -- tears it down (creaking_heart.lua). Not done: the hurt / twitch particles, sniffing a player stuck in it, pathing around lit blocks. Spawn egg and Creative only.
+local GM = require("lib.gamemode")
 local MS = require("lib.model_state")
 local Link = require("lib.creaking_link")
 local KEY = "backport:creaking"
@@ -76,7 +77,7 @@ function def.behaviour(ctx)
     local players, nearest, nd = {}, nil, 1e9
     for _, p in ipairs(lce.player.list() or {}) do
       local ps = lce.player.state(p)
-      if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 then
+      if GM.prey(ps) then
         players[#players + 1] = {x = ps.x, y = ps.y + 1.62, z = ps.z, yaw = ps.yaw, pitch = ps.pitch}
         local d = (ps.x - cx) ^ 2 + (ps.y - cy) ^ 2 + (ps.z - cz) ^ 2
         if d < nd then nearest, nd = p, d end

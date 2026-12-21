@@ -25,6 +25,7 @@ local api = {
   -- Model a stock build exposing only the legacy registry name.
   resolve_block = function(key) return key == "minecraft:stonecutter2" and 360 or -1 end,
   resolve_item = function() return -1 end,
+  extension_version = function(name) assert(name == "lce:screens"); return 1, 1 end,   -- the host the protected previews need
   stonecutting_recipes = function() return {}, 0 end,
   stonecutting_take = function() return false, -1 end,
   player = {

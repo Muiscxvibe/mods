@@ -3,6 +3,7 @@
 -- (tools/draw_entity_art.py desert_mobs), the walk swing and the bow aim while a player is within 15 blocks, an own drawn sand coloured stand-in skin (private builds use Java's parched.png).
 -- It spawns in deserts like the stock monsters (Java: desert weight 50, groups of 4) and as the second rider of a camel husk (see camel_husk.lua).
 -- "java:parched" (modules/entities195/parched195.inc) is Java's Parched.canBeAffected: no Weakness from any source (arrows, potions, beacons). Not exact: no tipped (weakness) arrow drop (there are no tipped arrows), the attack interval is the skeleton's.
+local GM = require("lib.gamemode")
 local KEY = "backport:parched"
 local def = {
   id = "parched", update = "mounts_of_mayhem", java = "1.21.11", title = "Parched", default = true,
@@ -37,7 +38,7 @@ function def.behaviour(ctx)
     local near = false
     for _, p in ipairs(lce.player.list() or {}) do
       local ps = lce.player.state(p)
-      if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 and (ps.x - e.x) ^ 2 + (ps.y - e.y) ^ 2 + (ps.z - e.z) ^ 2 <= def.AIM_RANGE ^ 2 then near = true end
+      if GM.prey(ps) and (ps.x - e.x) ^ 2 + (ps.y - e.y) ^ 2 + (ps.z - e.z) ^ 2 <= def.AIM_RANGE ^ 2 then near = true end
     end
     if near ~= (aiming[e.entity] or false) then aiming[e.entity] = near; MS.set(e.entity, near and 1 or 0) end
   end)

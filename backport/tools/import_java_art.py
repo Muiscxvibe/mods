@@ -324,6 +324,7 @@ TERRAIN['backport:particle_glow'] = 'particle/glow'          # the mod's own par
 TERRAIN['backport:particle_drip_fall'] = 'particle/drip_fall'
 for _i in range(8):   # the dust plume's frames (Java dust_plume.json lists generic_7 .. generic_0; the engine picks `<texture>_<i>` by age)
     TERRAIN[f'backport:particle_dust_{_i}'] = f'particle/generic_{7 - _i}'
+TERRAIN['backport:particle_flame'] = 'particle/flame'
 for _p in ('side', 'inner', 'top', 'bottom'):
     TERRAIN[f'backport:powder_snow_cauldron_{_p}'] = f'block/cauldron_{_p}'
 TERRAIN['backport:potent_sulfur'] = 'block/potent_sulfur'

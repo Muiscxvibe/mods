@@ -12,6 +12,7 @@
 -- the glowing layers are the model's emissive layers (bioluminescent, spots, tendrils, heart); its pose sounds are custom WAV events (the
 -- zombie's ambient, hurt and death sounds are still the base mob's).
 local V = require("lib.vibrations")
+local GM = require("lib.gamemode")
 local MS = require("lib.model_state")
 local KEY = "backport:warden"
 local def = {
@@ -88,8 +89,16 @@ function def.behaviour(ctx)
   MS.setup(ctx)   -- remote clients receive the pose over a payload channel
   local wardens = {}   -- entity pointer -> state
   local function who(src) return src end
+  -- Warden.VibrationUser.canReceiveVibration: a living source must pass canTargetEntity (NO_CREATIVE_OR_SPECTATOR). src is the player's name.
+  local function ignored(src)
+    for _, p in ipairs(lce.player.list() or {}) do
+      local ps = lce.player.state(p)
+      if ps and ps.name == src then return not GM.prey(ps) end
+    end
+    return false
+  end
   V.on_event(function(level, event, x, y, z, src)
-    if not ctx.live() or not src then return end
+    if not ctx.live() or not src or not next(wardens) or ignored(src) then return end
     for _, w in pairs(wardens) do
       if w.level == level and (w.x - x) ^ 2 + (w.y - y) ^ 2 + (w.z - z) ^ 2 <= def.HEAR_RANGE ^ 2 then def.hear(w.st, who(src), def.VIBRATION_ANGER); w.pulse = true end   -- the tendrils shake
     end
@@ -151,7 +160,7 @@ function def.behaviour(ctx)
     local nearest, nd
     for _, p in ipairs(lce.player.list() or {}) do
       local ps = lce.player.state(p)
-      if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 then
+      if GM.prey(ps) then
         local d = math.sqrt((ps.x - w.x) ^ 2 + (ps.y - w.y) ^ 2 + (ps.z - w.z) ^ 2)
         if not nd or d < nd then nearest, nd = ps, d end
       end

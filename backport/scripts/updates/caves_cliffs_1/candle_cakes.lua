@@ -3,9 +3,10 @@
 --   * click an uneaten cake with a candle: the candle sits on it (one candle used);
 --   * flint and steel or a fire charge on the unlit candle lights it; an empty hand puts a lit one out (CandleBlock rules);
 --   * eating it (any other click, hungry): 2 food, the candle drops as an item and what is left is the cake with one bite gone.
--- Not done: water / arrows putting the candle out (not verified against Java's CandleCakeBlock).
+--   * a burning projectile lights it (AbstractCandleBlock.onProjectileHit). Water bottles and wind bursts put it out (lib/candle_flame.lua). Not done: the comparator output (14).
 local art = require("lib.art")
 local D = require("lib.blockdef")
+local Flame = require("lib.candle_flame")
 local A = art.c
 local CAKE_ID = 92   -- 1.95 minecraft:cake
 
@@ -50,6 +51,7 @@ for _, lit in ipairs({false, true}) do
     local function tex(i) return "backport:" .. COLOURS[i] .. "candle" .. (lit and "_lit" or "") end
     local b = D.block(key, NAMES[first] .. "Candle Cake", {hardness = 500, resistance = 500, tool = false, material = 7, sound = 6,
       light = lit and 3 or nil, texture = tex(first), tab = "minecraft:decorations"})
+    b.random_tick = lit or nil   -- see candles.lua
     b.no_item, b.no_drop, b.drop = true, true, "backport:" .. COLOURS[first] .. "candle"   -- the real drop: BlockBroken below
     KIND[key] = {}
     if last > first then
@@ -84,7 +86,7 @@ function def.behaviour(ctx)
     end
     return ids
   end
-  local function creative(p) local s = lce.player.state(p); return s and (s.gamemode == 1 or s.gamemode == "creative") end
+  local creative = Flame.creative
   ctx.on("ItemUseOn", function(e)   -- a candle on an uneaten cake
     if not ctx.live() then return end
     local i = item_ids().candle[e.item_id]
@@ -93,6 +95,7 @@ function def.behaviour(ctx)
     if not v or v < 0 or (v & 0xfff) ~= CAKE_ID or (v >> 12) ~= 0 then return end
     local k, d = key_of(i, false)
     lce.set_block(e.level, e.x, e.y, e.z, k, d)
+    Flame.sound(e.level, e.x, e.y, e.z, "backport:cake_add_candle")   -- CakeBlock.useItemOn: CAKE_ADD_CANDLE
     if e.player and not creative(e.player) then lce.consume_held_item(e.player, 1) end
     return true
   end)
@@ -121,21 +124,39 @@ function def.behaviour(ctx)
     if id ~= 0 and (id == i.steel or id == i.charge) and not kind.lit then
       local k, d = def.lit(kind)
       lce.set_block(e.level, e.x, e.y, e.z, k, d)
-      if lce.play_sound then lce.play_sound(e.level, e.x, e.y, e.z, "fire.ignite") end
+      Flame.ignite(e.level, e.x, e.y, e.z, id == i.charge)
+      Flame.burning_at(e.x, e.y, e.z)
       if id == i.steel then lce.damage_held_item(e.player, 1) elseif not creative(e.player) then lce.consume_held_item(e.player, 1) end
       return true
-    elseif id == 0 and kind.lit then
+    elseif id == 0 and kind.lit and (e.hit_y == nil or e.hit_y > 0.5) then   -- candleHit: only a click on the candle, above the cake
       local k, d = def.out(kind)
       lce.set_block(e.level, e.x, e.y, e.z, k, d)
+      Flame.extinguish(e.level, e.x, e.y, e.z, Flame.CAKE_OFFSETS)
       return true
     end
-    if ps and ps.food and ps.food < 20 then   -- eat: 2 food, the candle drops, the cake keeps one bite gone
+    if ps and ps.food and (ps.food < 20 or creative(e.player)) then   -- eat: 2 food, the candle drops, the cake keeps one bite gone
       local food = math.min(20, ps.food + 2)
       lce.set_food(e.player, food, math.min(food, (ps.saturation or 0) + 0.4))   -- Java cake bite: 2 food, 0.1 saturation modifier (+0.4)
       lce.set_block(e.level, e.x, e.y, e.z, "minecraft:cake", 1)
       lce.drop_item(e.level, e.x, e.y, e.z, "backport:" .. COLOURS[kind.colour] .. "candle", 1)
       return true
     end
+  end)
+  ctx.on("ProjectileHit", function(e)   -- AbstractCandleBlock.onProjectileHit
+    if not ctx.live() or e.entity or not e.level then return end
+    local kind = kind_of(lce.block_state(e.level, e.x, e.y, e.z))
+    if not kind or kind.lit or not Flame.burning(e.projectile) then return end
+    lce.set_block(e.level, e.x, e.y, e.z, def.lit(kind))
+    Flame.burning_at(e.x, e.y, e.z)
+  end)
+  Flame.display(ctx, function(st) local k = kind_of(st); return k and k.lit and Flame.CAKE_OFFSETS or nil end)
+  Flame.dousable(ctx, function(level, x, y, z, ask)
+    local kind = kind_of(lce.block_state(level, x, y, z))
+    if not (kind and kind.lit) then return false end
+    if ask then return true end
+    lce.set_block(level, x, y, z, def.out(kind))
+    Flame.extinguish(level, x, y, z, Flame.CAKE_OFFSETS)
+    return true
   end)
 end
 

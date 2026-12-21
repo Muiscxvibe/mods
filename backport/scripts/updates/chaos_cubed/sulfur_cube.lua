@@ -13,6 +13,7 @@
 -- Not exact: no natural spawn (Java: sulfur caves only, and that biome is not in the game); dropped items are not walked to and picked up (right click or hold the item out); no Java
 -- sulfur_cube_goo particles (the slime's); the inner picture does not show WHICH block is inside (one picture), no fuse swell / flash, no yaw snap to 90 degrees while it holds a block, no
 -- dispenser equip, no leash, no baby / adult hurt sound difference.
+local GM = require("lib.gamemode")
 local art = require("art.items")
 local L = require("lib.sulfur_cube")
 local KEY, BUCKET = "backport:sulfur_cube", "backport:sulfur_cube_bucket"
@@ -91,7 +92,7 @@ function def.behaviour(ctx)
     local s = slot and lce.player.get_slot(p, slot)
     return s, slot, ps
   end
-  local function survival(ps) return ps and ps.gamemode ~= 1 end
+  local function survival(ps) return ps and not GM.creative(ps) end
 
   -- the state of one cube, loaded from its saved tags the first time it is seen
   local function state_of(e)
@@ -271,7 +272,7 @@ function def.behaviour(ctx)
     if s.item and lce.player and lce.player.list then
       for _, pl in ipairs(lce.player.list() or {}) do
         local ps = lce.player.state(pl)
-        if ps and ps.alive ~= false and ps.gamemode ~= 3 then
+        if GM.present(ps) then
           local dx, dz = e.x - ps.x, e.z - ps.z
           if dx * dx + dz * dz < L.PUSH_DISTANCE * L.PUSH_DISTANCE then
             local size = s.baby and def.BABY or def.ADULT

@@ -12,7 +12,10 @@ for level = 0, 15 do
 end
 -- API 1.69 (appended: earlier ids stay): pictures "backport:particle_dust_0" .. "_7" (updates/caves_cliffs_1/particle_sprites.lua)
 SPECS[#SPECS + 1] = {key = "backport:dust_plume", texture = "backport:particle_dust", preset = "dust_plume"}
+-- appended: FlameParticle.SmallFlameProvider with "backport:particle_flame" (a data value of the dust plume's picture block)
+SPECS[#SPECS + 1] = {key = "backport:small_flame", texture = "backport:particle_flame", preset = "small_flame", optional = true}
 local registered, ok = false, false
+local missing = {}   -- types this engine does not know
 
 function M.register()
   if registered then return ok end
@@ -20,15 +23,15 @@ function M.register()
   if not lce.register_particle_type then return false end
   ok = true
   for _, s in ipairs(SPECS) do
-    local id = lce.register_particle_type(s)
-    if not id then ok = false end
+    local called, id = pcall(lce.register_particle_type, s)   -- an unknown preset is an error on an older engine
+    if not (called and id) then missing[s.key] = true; if not s.optional then ok = false end end
   end
   return ok
 end
 
 -- (level, key, x, y, z, dx, dy, dz, count, speed): count 0 = one particle with the velocity (dx, dy, dz) * speed
 function M.spawn(level, key, x, y, z, dx, dy, dz, count, speed)
-  if not (registered and ok and lce.spawn_particle) then return false end
+  if not (registered and ok and lce.spawn_particle) or missing[key] then return false end
   return lce.spawn_particle(level, key, x, y, z, dx or 0, dy or 0, dz or 0, count or 0, speed or 1) == 0
 end
 

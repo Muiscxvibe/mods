@@ -4,6 +4,7 @@
 -- (shears: 2 rolls of brown / red mushroom, the mushrooms vanish from the model; saved as an entity tag: lib/entity_data.lua) and the clothing overlay texture in private builds, drawn on the
 -- g1_* bones: HumanoidModel.createMesh(CubeDeformation(0.2), 0) from tools/java_model_geo.py `... createMesh deform:0.2,0`, Java's BOGGED_OUTER_LAYER). The poison is
 -- applied when a bogged's arrow hurts a living entity (EntityDamage: e.attacker is the arrow's owner; IndirectEntityDamageSource +0x40).
+local GM = require("lib.gamemode")
 local KEY = "backport:bogged"
 local def = {
   id = "bogged", update = "tricky_trials", java = "1.21", title = "Bogged", default = true,
@@ -62,7 +63,7 @@ function def.behaviour(ctx)
     local near = false
     for _, p in ipairs(lce.player.list() or {}) do
       local ps = lce.player.state(p)
-      if ps and ps.alive ~= false and ps.gamemode ~= 1 and ps.gamemode ~= 3 and (ps.x - e.x) ^ 2 + (ps.y - e.y) ^ 2 + (ps.z - e.z) ^ 2 <= def.AIM_RANGE ^ 2 then near = true end
+      if GM.prey(ps) and (ps.x - e.x) ^ 2 + (ps.y - e.y) ^ 2 + (ps.z - e.z) ^ 2 <= def.AIM_RANGE ^ 2 then near = true end
     end
     if near ~= (aiming[e.entity] or false) then aiming[e.entity] = near; MS.set(e.entity, near and 1 or 0) end
   end)

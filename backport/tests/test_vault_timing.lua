@@ -48,10 +48,15 @@ for initial = 0, 4 do
   run(1007, 1040)
   assert(#game.dropped == 3 and game.dropped[3].key == "minecraft:golden_apple")
   run(1041, 1100)
-  assert(handlers.BlockUse(e) and used == 1 and #game.dropped == 3)
+  -- VaultSharedData.updateConnectedPlayersWithinRange filters the rewarded players out, so with only Alex near the vault goes inactive and
+  -- VaultBlock.useItemOn (STATE must be ACTIVE) no longer takes the click.
+  assert(T.vault_key("inactive", false) == game.lce.block_state(1, 4, 64, 6).key, "a vault closes for a player it has rewarded")
+  assert(not handlers.BlockUse(e) and used == 1 and #game.dropped == 3)
   lce.player.state = function() return {name = "Bob", selected_slot = 0, x = 4, y = 64, z = 6} end
   held = false
+  run(1101, 1140)
+  assert(T.vault_key("active", false) == game.lce.block_state(1, 4, 64, 6).key, "and opens for the next player")
   handlers.BlockUse(e)
-  run(1101, 1200); assert(used == 1 and #game.dropped == 3)
+  run(1141, 1200); assert(used == 1 and #game.dropped == 3)
 end
 print("Backport vaults: all five tick offsets, reload, late resume and key consumption passed")

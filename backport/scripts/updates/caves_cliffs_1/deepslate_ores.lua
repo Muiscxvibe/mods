@@ -3,11 +3,12 @@
 -- Loot as the jar's tables, rolled by the game's own drop path (so Fortune and Silk Touch apply): coal, raw iron, raw gold,
 -- emerald and diamond 1 with Java's ore_drops bonus; raw copper 2-5 with ore_drops; redstone 4-5 plus up to Fortune more;
 -- lapis 4-9 lapis (dye data 4) with ore_drops. Experience (coal 0-2, lapis 2-5, redstone 1-5, emerald and diamond 3-7) is
--- paid to the player on breaking without Silk Touch (lib/loot.lua). Not done: redstone ore glowing when touched. Not
--- generated: 1.95 has no deepslate layer; they are in the Creative menu.
+-- paid to the player on breaking without Silk Touch (lib/loot.lua). Redstone ore
+-- glows when stepped on or used (lib/redstone_ore.lua). Not generated: 1.95 has no deepslate layer; they are in the Creative menu.
 local art = require("art.ores")
 local D = require("lib.blockdef")
 local Loot = require("lib.loot")
+local RedstoneOre = require("lib.redstone_ore")
 local def = {id = "deepslate_ores", update = "caves_cliffs_1", java = "1.17", title = "Deepslate ores", default = true,
              needs = {"deepslate", "copper", "raw_metals"}, textures = {}, blocks = {}}
 -- id, name, ore colour, tool tier (1 any pickaxe, 2 stone, 3 iron), item, min, max, bonus, xp {min, max}, data of the item
@@ -30,6 +31,16 @@ for i, o in ipairs(ORES) do
   def.blocks[#def.blocks + 1] = b
   if o[9] then XP[key] = o[9] end
 end
+-- RedStoneOreBlock LIT = true: light 9 and random ticks. It is the same ore to a tool: Silk Touch gives the ore, anything else the redstone.
+local DARK, LIT = "backport:deepslate_redstone_ore", "backport:deepslate_redstone_ore_lit"
+local lit = D.block(LIT, "Deepslate Redstone Ore", {texture = DARK, hardness = 4500, resistance = 3000, tier = 3, light = RedstoneOre.LIGHT, drop = DARK,
+  loot = {{item = DARK, when = "silk"}, {item = "minecraft:redstone", min = 4, max = 5, bonus = "uniform", bonus_mult = 1, when = "no_silk"}}})
+lit.no_item, lit.random_tick = true, true
+def.blocks[#def.blocks + 1] = lit
+XP[LIT] = XP[DARK]
 def.XP = XP
-function def.behaviour(ctx) Loot.behaviour(ctx, {xp = XP}) end
+function def.behaviour(ctx)
+  Loot.behaviour(ctx, {xp = XP})
+  RedstoneOre.behaviour(ctx, {[DARK] = LIT})
+end
 return def

@@ -6,6 +6,10 @@ set -e
 cd "$(dirname "$0")/../../.."
 B=build/host
 [ -x $B/backport/lua54 ] || make $B/backport/lua54
+# Every test file must be named below: a suite that nobody runs hides a regression.
+for t in mods/backport/tests/test_*; do
+  grep -q "$(basename "$t")" mods/backport/tests/run.sh || { echo "backport: $t is not in run.sh"; exit 1; }
+done
 $B/backport/lua54 mods/backport/tests/test_structure_loot.lua
 $B/backport/lua54 mods/backport/tests/test_vault_timing.lua
 $B/backport/lua54 mods/backport/tests/test_brushing.lua
@@ -52,11 +56,36 @@ $B/backport/lua54 mods/backport/tests/test_no_tester_content.lua
     "$runner" tests/test_sapling_edges.lua
     "$runner" tests/test_sapling_reopen.lua
     "$runner" tests/test_tree_writeback.lua
+    "$runner" tests/test_blocks_b.lua
+    "$runner" tests/test_leaf_loot.lua
+    "$runner" tests/test_mangrove_height_bounds.lua
+    "$runner" tests/test_mangrove_propagule.lua
+    "$runner" tests/test_mangrove_tree_fluid.lua
+    "$runner" tests/test_natural_tree_templates.lua
+    "$runner" tests/test_sapling_growth_safety.lua
+    "$runner" tests/test_sapling_java_parity.lua
+    "$runner" tests/test_sapling_light_gate.lua
+    "$runner" tests/test_tree_boundaries.lua
+    "$runner" tests/test_tree_negative_boundary.lua
 )
 $B/backport/lua54 mods/backport/tests/test_sculk_resonance.lua
 $B/backport/lua54 mods/backport/tests/test_pot_storage.lua
 $B/backport/lua54 mods/backport/tests/test_candles_water.lua
+$B/backport/lua54 mods/backport/tests/test_candle_flame.lua
 $B/backport/lua54 mods/backport/tests/test_stonecut_keys.lua
+$B/backport/lua54 mods/backport/tests/test_armor_trim_screen.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_chest_boat_screen.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_copper_chest_swap.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_copper_golem_state.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_copper_item_lifecycle.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_copper_waxing_interactions.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_deepslate_redstone_ore.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_gamemode_targets.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_golem_brain.lua mods/backport tools/data/vanilla_195.json
+python3 -B mods/backport/tests/test_save_preflight.py
+$B/backport/lua54 mods/backport/tests/test_stonecut_results.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_stonecutter_access.lua mods/backport tools/data/vanilla_195.json
+$B/backport/lua54 mods/backport/tests/test_stonecutter_screen.lua mods/backport tools/data/vanilla_195.json
 python3 -IB mods/backport/tests/test_art_encoding.py "$B/backport/lua54"
 python3 -I mods/backport/tests/test_mob_assets.py
 python3 -I mods/backport/tests/test_piglin_look.py

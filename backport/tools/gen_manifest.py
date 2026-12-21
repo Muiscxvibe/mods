@@ -7,7 +7,7 @@ cat = open(os.path.join(here, 'scripts', 'lib', 'catalog.lua'), encoding='utf-8'
 updates = re.findall(r'\{id = "([a-z0-9_]+)", java = "([0-9.]+)", name = "([^"]+)"\}', cat)
 features = re.findall(r'^\s*"([a-z0-9_]+/[a-z0-9_]+)",$', cat, re.M)
 budget = dict((k, int(v)) for k, v in re.findall(r'(\w+) = (\d+)', cat[cat.index('C.BUDGET'):].split('\n')[0]))
-config = {'backport.enabled': {'default': False, 'comment': 'Master switch. false = Backport registers nothing (README section 1)'}}
+config = {'backport.enabled': {'default': True, 'comment': 'Master switch. false = Backport registers nothing (README section 1)'}}
 for uid, java, name in updates:
     config[f'update.{uid}'] = {'default': True, 'comment': f'Java {java} {name}'}
 for path in features:
@@ -22,7 +22,7 @@ config['ui.keybind'] = {'default': True, 'comment': 'Touch pad + R1 (hold) opens
 mod = {
     'format': 1, 'id': 'backport', 'name': 'Backport', 'version': '1.0.0', 'author': 'Flint & Steel',
     'target': 'CUSA00265-1.95',
-    'description': 'Java Edition features from 1.14 to 26.3, opt-in: master switch off by default, toggles per update '
+    'description': 'Java Edition features from 1.14 to 26.3, all on while the mod is enabled, toggles per update '
                    'and per feature (/backport or touch pad + R1).',
     'script_dir': 'scripts',
     'config': config,

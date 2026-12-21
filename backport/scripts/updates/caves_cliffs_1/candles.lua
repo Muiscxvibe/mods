@@ -6,11 +6,13 @@
 --   * click a candle with the same colour candle in hand: one more (up to 4), lit state kept (Java CandleBlock.canBeReplaced);
 --   * flint and steel or a fire charge on an unlit candle lights it; an empty hand puts a lit one out (CandleBlock.use);
 --   * recipes: string over honeycomb -> candle; candle + dye -> coloured candle (the dye's colour).
--- Water (the fluid layer) puts a lit candle out on the next neighbour update and blocks lighting. Not yet: candle cakes, arrows / snowballs putting them out, lit candles' smoke particles and sounds (fire.ignite is used for
--- lighting).
+-- Water (the fluid layer) puts a lit candle out on the next neighbour update and blocks lighting. A burning projectile lights an unlit one (AbstractCandleBlock.onProjectileHit); no projectile puts a candle out.
+-- A thrown water bottle (AbstractThrownPotion.onHitBlock) and a wind burst (AbstractCandleBlock.onExplosionHit) put it out; the flame, its smoke and its crackle are
+-- animateTick; the sounds are Java's own files (lib/candle_flame.lua, lib/sound_types.lua).
 local art = require("lib.art")
 local D = require("lib.blockdef")
 local MODELS = require("lib.candle_models")
+local Flame = require("lib.candle_flame")
 local A = art.c
 
 -- colour id, display name, dye data value in 1.95 (ink sack), placeholder colour
@@ -101,6 +103,7 @@ for count = 1, 4 do
       light = 3 * count, texture = tex_of(c0[1], true), tab = "minecraft:decorations"})
     b.variants, b.variant_boxes = {}, {}
     b.waterloggable = true
+    b.random_tick = true   -- only to find lit candles nobody touched since they were stored (lib/candle_flame.lua); Java's candles do nothing on it
     for ci = first, last do
       local v = ci - first
       local colour = COLOURS[ci][1]
@@ -144,14 +147,12 @@ function def.behaviour(ctx)
   local ids
   local function item_ids()
     if not ids then
-      ids = {steel = lce.resolve_item("minecraft:flint_and_steel"), charge = lce.resolve_item("minecraft:fire_charge"), candle = {}, projectile = {}}
+      ids = {steel = lce.resolve_item("minecraft:flint_and_steel"), charge = lce.resolve_item("minecraft:fire_charge"), candle = {}}
       for _, c in ipairs(COLOURS) do local n = lce.resolve_item(key_of(c[1], 1, false)); if n and n > 0 then ids.candle[n] = c[1] end end
-      local snowball = lce.resolve_item("minecraft:snowball")
-      if snowball and snowball > 0 then ids.projectile[snowball] = true end
     end
     return ids
   end
-  local function creative(p) local s = lce.player.state(p); return s and s.gamemode == 1 end
+  local creative = Flame.creative
   ctx.on("BlockUse", function(e)
     if not ctx.live() or not e.player then return end
     local st = lce.block_state(e.level, e.x, e.y, e.z)
@@ -165,31 +166,42 @@ function def.behaviour(ctx)
       local nxt, nd = def.more(kind)
       if not nxt then return end
       lce.set_block(e.level, e.x, e.y, e.z, nxt, nd)
+      Flame.placed(e.level, e.x, e.y, e.z)
       if not creative(e.player) then lce.consume_held_item(e.player, 1) end
       return true
     elseif id ~= 0 and (id == i.steel or id == i.charge) then   -- flint and steel / fire charge
       local nxt, nd = def.lit(kind)
       if not nxt or waterlogged(e.x, e.y, e.z) then return end
       lce.set_block(e.level, e.x, e.y, e.z, nxt, nd)
-      if lce.play_sound then lce.play_sound(e.level, e.x, e.y, e.z, "fire.ignite") end
+      Flame.ignite(e.level, e.x, e.y, e.z, id == i.charge)
+      Flame.burning_at(e.x, e.y, e.z)
       if id == i.steel then lce.damage_held_item(e.player, 1) elseif not creative(e.player) then lce.consume_held_item(e.player, 1) end
       return true
     elseif id == 0 then   -- an empty hand puts a lit candle out
       local nxt, nd = def.out(kind)
       if not nxt then return end
       lce.set_block(e.level, e.x, e.y, e.z, nxt, nd)
+      Flame.extinguish(e.level, e.x, e.y, e.z, Flame.OFFSETS[kind.count])
       return true
     end
   end)
-  ctx.on("ProjectileHit", function(e)   -- CandleBlock.onProjectileHit: arrows and snowballs extinguish a lit candle on block impact
+  ctx.on("ProjectileHit", function(e)   -- AbstractCandleBlock.onProjectileHit: isOnFire() and canBeLit (CandleBlock: not waterlogged)
     if not ctx.live() or e.entity or not e.level then return end
-    local i = item_ids()
-    if not i.projectile[e.item_id] then return end
     local kind = kind_of(lce.block_state(e.level, e.x, e.y, e.z))
-    if not kind or not kind.lit then return end
-    local key, data = def.out(kind)
-    if key then lce.set_block(e.level, e.x, e.y, e.z, key, data); return true end
+    if not kind or kind.lit or waterlogged(e.x, e.y, e.z) or not Flame.burning(e.projectile) then return end
+    lce.set_block(e.level, e.x, e.y, e.z, def.lit(kind))
+    Flame.burning_at(e.x, e.y, e.z)
   end)
+  Flame.display(ctx, function(st) local k = kind_of(st); return k and k.lit and Flame.OFFSETS[k.count] or nil end)
+  local function out(level, x, y, z, ask)
+    local kind = kind_of(lce.block_state(level, x, y, z))
+    if not (kind and kind.lit) then return false end
+    if ask then return true end
+    lce.set_block(level, x, y, z, def.out(kind))
+    Flame.extinguish(level, x, y, z, Flame.OFFSETS[kind.count])
+    return true
+  end
+  Flame.dousable(ctx, out)
   local by_id
   ctx.on("BlockBroken", function(e)   -- Java's candle loot: the candle item x the candles in the block (not in creative)
     if not ctx.live() then return end
@@ -217,8 +229,7 @@ function def.behaviour(ctx)
     else ok = def.sturdy(lce.get_block(e.level, e.x, e.y - 1, e.z)) end
     if ok then
       if kind.lit and waterlogged(e.x, e.y, e.z) then   -- water arrived: the flame goes out
-        local nxt, nd = def.out(kind)
-        lce.set_block(e.level, e.x, e.y, e.z, nxt, nd)
+        out(e.level, e.x, e.y, e.z)   -- CandleBlock.placeLiquid
       end
       return
     end

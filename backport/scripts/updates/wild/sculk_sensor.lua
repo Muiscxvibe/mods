@@ -8,6 +8,7 @@
 -- lightning, projectile landings) and from players walking (a step every 1/0.6 blocks; a sneaking player's steps are silent (the player state's sneaking flag)). Not done: the tendril sounds and particles, a sensor is
 -- only known to the system once it is placed or random-ticks after a load (a minute or so), vibrations in flight are lost on unload,
 -- waterlogging.
+local GM = require("lib.gamemode")
 local art = require("art.blocks")
 local D = require("lib.blockdef")
 local V = require("lib.vibrations")
@@ -251,7 +252,7 @@ function def.behaviour(ctx)
     end
     for _, p in ipairs(lce.player.list() or {}) do
       local st = lce.player.state(p)
-      if st and st.alive ~= false and st.gamemode ~= 3 then
+      if GM.present(st) then
         local w = walkers[p]
         local quiet = st.sneaking   -- ignore_vibrations_sneaking: step
         if w and w.dim == st.dimension and math.abs(st.y - w.y) < 0.02 then

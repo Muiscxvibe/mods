@@ -35,5 +35,8 @@ for i = 0, 7 do
   def.textures[#def.textures + 1] = D.tex("backport:particle_dust_" .. i, art.paint(disc(1.5 + i * 0.4, 3.0 + i * 0.5), {w = A(0xffffff), g = A(0xc8c8c8)}))
   db.variants[i + 1] = i == 0 and {} or {name = "Particle pictures", texture = "backport:particle_dust_" .. i}
 end
+-- a candle's flame (Java particle/flame): one more data value of the same block, so no new block id
+def.textures[#def.textures + 1] = D.tex("backport:particle_flame", art.paint(disc(1.5, 3.0), {w = A(0xfff0a0), g = A(0xf0a030)}))
+db.variants[9] = {name = "Particle pictures", texture = "backport:particle_flame"}
 def.blocks[2] = db
 return def

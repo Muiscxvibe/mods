@@ -44,10 +44,17 @@ if lce.register_block_alias then
 end
 local can_switch = lce.set_content_enabled ~= nil and lce.on_config_changed ~= nil
 local plan
+-- A world deeper or taller than stock is a Backport world: its features are on whatever the main switch says.
+local forced = false
+local function extended_world()
+  if not (lce.world and lce.world.y_range) then return false end
+  local lo, top = lce.world.y_range()
+  return (lo or 0) < 0 or (top or 256) > 256
+end
 
 -- Resolve the saved settings and switch the content to match.
 local function sync()
-  plan = S.resolve(defs, read)
+  plan = S.resolve(defs, read, forced)
   if lce.set_content_enabled then R.switch(lce, report.rows, plan, lce.log) end
   if BACKPORT then BACKPORT.plan = plan end
   return plan
@@ -57,13 +64,17 @@ if can_switch then lce.on_config_changed(sync) end
 
 -- Without change notices (an older plugin) every use resolves the saved settings again.
 local function current()
-  if not can_switch then plan = S.resolve(defs, read) end
+  if not can_switch then plan = S.resolve(defs, read, forced) end
   return plan
 end
 
 -- Gameplay runs while its feature is on. Always let unload handlers release cached level
 -- references even if the player switched the feature off partway through the world.
 local bus = Bus.new(lce.log)
+bus:on("WorldLoad", "extended_world", function()
+  local now = extended_world()
+  if now ~= forced then forced = now; sync() end
+end)
 for _, d in ipairs(defs) do
   if d.behaviour then
     local function live(feature) return current().is_active[feature or d.id] == true end
@@ -75,6 +86,7 @@ for _, d in ipairs(defs) do
 end
 -- Flush every feature's dimension-scoped state before clearing the shared level map.
 bus:on("WorldUnload", "levels", require("lib.levels").forget_all)
+bus:on("WorldUnload", "extended_world", function() if forced then forced = false; sync() end end)
 bus:on("PlayerJoin", "profile", function(e)
   local p = current()
   if e.player and #p.active > 0 then

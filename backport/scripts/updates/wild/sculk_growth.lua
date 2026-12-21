@@ -12,6 +12,7 @@
 --  * Vein: the 63 face sets as data values of 4 blocks (MultifaceBlock, lib/multiface.lua); the spreader adds a face to the vein already in the air cell.
 -- Not yet: the sounds and particles, the shrieker's waterlogging and its vibration range of 8 for non-sensor events, growing
 -- sculk at world generation.
+local GM = require("lib.gamemode")
 local art = require("art.blocks")
 local D = require("lib.blockdef")
 local V = require("lib.vibrations")
@@ -247,7 +248,7 @@ function def.behaviour(ctx)
     local st = kind_at(e.level, e.x, e.y, e.z)
     if not (st and SHRIEK_KIND[st.key]) then return end
     local p = e.player and lce.player.state(e.player)
-    if p and p.name and p.gamemode ~= 3 then shriek(e.level, e.x, e.y, e.z, nil, p.name) end   -- ServerPlayer only
+    if p and p.name and not GM.spectator(p) then shriek(e.level, e.x, e.y, e.z, nil, p.name) end   -- ServerPlayer only
   end)
 
   -- ---- catalysts and the spreader

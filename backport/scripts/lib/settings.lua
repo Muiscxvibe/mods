@@ -8,9 +8,10 @@ function S.feature_key(id) return "feature." .. id end
 
 -- defs: ordered feature definitions (a feature comes after the ones it needs).
 -- read(key, default) -> value (lce.store.config).
+-- forced: the open world needs Backport (deeper or taller than stock), so the main switch counts as on.
 -- Returns master, active (ordered ids), is_active[id], state[id] = {status, reason}, hash.
-function S.resolve(defs, read)
-  local plan = {master = read(S.MASTER, false) == true, active = {}, is_active = {}, state = {}}
+function S.resolve(defs, read, forced)
+  local plan = {master = forced == true or read(S.MASTER, true) == true, active = {}, is_active = {}, state = {}}
   for _, def in ipairs(defs) do
     local st
     if not plan.master then st = {status = "off", reason = "master switch"}

@@ -66,7 +66,7 @@ local probe = {id = "probe", update = "trails_tales", behaviour = function(ctx)
 end}
 local subset = {AR, mud, caves, probe}
 package.loaded["lib.catalog"] = {FEATURES = {1, 2, 3, 4}, load = function(i) return subset[i] end}
-local boot = mock.new({vanilla = mock.vanilla_names("tools/data/vanilla_195.json")})
+local boot = mock.new({vanilla = mock.vanilla_names("tools/data/vanilla_195.json"), config = {["backport.enabled"] = false}})   -- features default on
 lce = boot.lce
 dofile("mods/backport/scripts/main.lua")
 assert(not BACKPORT.plan.master and #BACKPORT.report.refused == 0)

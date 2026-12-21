@@ -1,7 +1,9 @@
 # Backport: Java Edition features for PS4 LCE 1.95
 
 Backport adds Java Edition content and mechanics from 1.14 through the latest release (26.3, Wilderness
-Bound) to Minecraft PS4 Edition 1.95 (CUSA00265). It is **opt-in**: with the master switch off (the default),
+Bound) to Minecraft PS4 Edition 1.95 (CUSA00265). The mod itself is **opt-in**: enable it in the Mods menu, or create a world deeper or taller than normal, which
+turns it on (its deepslate replaces the old bedrock floor). While it is on, every feature is on and new worlds match Java:
+Y -64 to 320, or more if the host picks more. With the master switch turned off,
 Backport registers no items, blocks, recipes, effects or world generation, and subscribes to no game event.
 [FEATURES.md](FEATURES.md) lists every feature and what it waits for.
 
@@ -13,9 +15,9 @@ Package `backport-1` ships 13 features (§7). Everything else needs SDK work tha
 | Level | Setting key | Default | Effect |
 |---|---|---|---|
 | 0 | Mods menu "Next launch" | off until you enable the mod | Whether the package loads at all. Read §5 before turning a mod off that a world uses. |
-| 1 | `backport.enabled` | `false` | Master switch. Off: nothing is registered. |
+| 1 | `backport.enabled` | `true` | Master switch. Off: nothing is registered. |
 | 2 | `update.<group>` | `true` | One per Java update or drop (table below). Off: that update's features are off. |
-| 3 | `feature.<id>` | per feature (usually `true`) | One per feature file. Approximations that look or behave differently from Java default to `false`. |
+| 3 | `feature.<id>` | per feature (usually `true`) | One per feature file. All default to on. |
 | — | `budget.items`, `budget.blocks`, `budget.terrain`, `budget.recipes` | 20, 6, 24, 64 | Backport's share of the shared SDK limits (§6). Features that would go over are skipped, in catalog order, and the settings screen says why. |
 
 A feature is **active** when the master switch, its update and the feature are all on, every feature it needs

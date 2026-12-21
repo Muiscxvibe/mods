@@ -12,6 +12,7 @@
 -- silverfish, slime, and the slow ranged variants); the ominous state is entered
 -- by a player with the Trial Omen effect. Unavailable loot entries are skipped without rerolling (tipped arrows use plain arrows).
 -- Vaults eject one item per roll and have no display item or particles. The vault faces the player (front picture).
+local GM = require("lib.gamemode")
 local art = require("art.blocks")
 local items = require("art.items")
 local A = require("lib.art")
@@ -343,7 +344,7 @@ function def.behaviour(ctx)
     local n, names = 0, {}
     for _, p in ipairs(lce.player.list() or {}) do
       local st = lce.player.state(p)
-      if st and st.alive ~= false and (not survival_only or (st.gamemode ~= 1 and st.gamemode ~= 3))
+      if (survival_only and GM.prey(st) or not survival_only and GM.present(st))
          and (st.x - x - 0.5) ^ 2 + (st.y - y - 0.5) ^ 2 + (st.z - z - 0.5) ^ 2 <= range * range then
         n = n + 1; names[#names + 1] = st.name
       end
@@ -477,7 +478,9 @@ function def.behaviour(ctx)
       vault_set(r, "active", info.ominous)
       return
     end
-    local near = players_near(r.level, r.x, r.y, r.z, info.state == "inactive" and 4.0 or 4.5, true)
+    -- VaultConfig: PlayerDetector.INCLUDING_CREATIVE_PLAYERS; VaultSharedData.updateConnectedPlayersWithinRange drops the players already rewarded
+    local near, _, names = 0, players_near(r.level, r.x, r.y, r.z, info.state == "inactive" and 4.0 or 4.5, false)
+    for _, nm in ipairs(names) do if not r.rewarded[nm] then near = near + 1 end end
     if near > 0 and info.state == "inactive" then vault_set(r, "active", info.ominous)
     elseif near == 0 and info.state == "active" then vault_set(r, "inactive", info.ominous) end
   end

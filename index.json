@@ -82,13 +82,6 @@
           "sha256": "d303d7041fc55cbcab34e9f702276f2fdd1cdc7d969d7dbc2c3cfb24dc1b97ba",
           "size": 15626,
           "url": "https://github.com/Muiscxvibe/mods/releases/download/pipez-v1.2.34.2/mod.json"
-        },
-        {
-          "asset": "icon.png",
-          "path": "icon.png",
-          "sha256": "305d6eeb75b6840bceb1857386f1f12652e2ed1836558032801e44d160b83283",
-          "size": 4541,
-          "url": "https://github.com/Muiscxvibe/mods/releases/download/pipez-v1.2.34.2/icon.png"
         }
       ],
       "id": "pipez",
